@@ -121,6 +121,18 @@ class TestDatabaseClient:
         db_client.query("DUMMY QUERY; DUMMY_QUERY")
         assert mocked.call_count == 2
 
+    def test_session_property_overrides(self, mocker, db_client):
+        mocker.patch.object(db_client, "SUPPORTS_SESSION_PROPERTIES", True)
+        db_client.session_properties = {"timeout": 30, "retries": 2}
+        execute = mocker.spy(db_client, "_execute")
+
+        db_client.execute(
+            "DUMMY QUERY", session_properties={"timeout": None, "retries": 0}
+        )
+
+        assert execute.call_args.kwargs["session_properties"] == {"retries": 0}
+        assert db_client.session_properties == {"timeout": 30, "retries": 2}
+
     def test_statement_hash(self, db_client):
         statement = "DUMMY QUERY"
         assert (

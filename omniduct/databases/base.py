@@ -176,12 +176,7 @@ class DatabaseClient(Duct, MagicsProvider):
         props = (default if default is not None else self.session_properties).copy()
         props.update(overrides or {})
 
-        # Remove any properties with value set to None.
-        for key, value in props.items():
-            if value is None:
-                del props[key]
-
-        return props
+        return {key: value for key, value in props.items() if value is not None}
 
     def __call__(self, query: str, **kwargs: Any) -> Any:
         return self.query(query, **kwargs)
